@@ -38,7 +38,7 @@ function clean(s) { // also guards against a damaged or made-up progress link
       asks = asks.map((day, i) => next[i] ? null : was[1] >> i & 1 ? was[0] : day);
       marks = marks.map((m, i) => next[i] || m); next = next.map(() => null); lit = [isoOf(today()), 0];
     }
-    return { mode: "own", marks, next, asks, lit, bible };
+    return { mode: "own", marks, next, asks, lit, extra: !!s.extra && was[0] === lit[0], bible }; // extra: today's six are done and the reader kept going
   }
   return null;
 }
@@ -83,10 +83,10 @@ function draw() {
   const note = (message ? `<p>${esc(message)}</p>` : "") + (stored ? "" : "<p>This browser isn't saving your place. Private browsing can cause that.</p>");
   const top = note ? `<div class="note">${note}</div>` : "";
   const mine = state.mode === "own", panel = mine ? own(top) : year(top), mask = mine ? state.lit[1] : maskOf(shown);
-  const count = NUM.filter((n, i) => mask >> i & 1).length, rest = !mine && resting(), from = before < 0 ? count : before;
-  const view = rest ? peak(6, "Longs Peak in full sunlight") : peak(count, `Longs Peak at sunrise, ${count} of 6 readings done`, from);
+  const count = NUM.filter((n, i) => mask >> i & 1).length, rest = !mine && resting(), extra = mine && state.extra, from = before < 0 ? count : before;
+  const view = rest || extra ? peak(6, "Longs Peak in full sunlight") : peak(count, `Longs Peak at sunrise, ${count} of 6 readings done`, from);
   const kept = [...box.querySelectorAll("details[open]")].map(d => d.id);
-  box.innerHTML = `<div class="slim" aria-hidden="true">${view}<b>${rest ? "Today is open" : count === 6 ? "The whole mountain is in the light" : count + " of 6"}</b></div><div class="pic">${view}${count === 6 && !rest ? '<p class="full">The whole mountain is in the light.</p>' : ""}</div><div>${panel}<p><a href="#home">Back to the main page</a></p></div>`;
+  box.innerHTML = `<div class="slim" aria-hidden="true">${view}<b>${rest ? "Today is open" : extra ? "Extra reading" : count === 6 ? "The whole mountain is in the light" : count + " of 6"}</b></div><div class="pic">${view}${count === 6 && !rest && !extra ? '<p class="full">The whole mountain is in the light.</p>' : ""}</div><div>${panel}<p><a href="#home">Back to the main page</a></p></div>`;
   for (const id of kept) if ($(id)) $(id).open = true;
   before = -1; watch.disconnect(); watch.observe(box.querySelector(".pic"));
 }
@@ -144,10 +144,11 @@ const pick = (s, k, name, now, all) => `<select data-s="${s}" data-k="${k}" aria
 const upTo = (from, to) => Array.from({ length: to - from + 1 }, (_, n) => [from + n, from + n]);
 
 function own(top) {
-  const open = unsettled(), allRead = state.lit[1] === 63, many = open.length > 1;
-  const button = `<div class="acts"><button data-do="finishall">I finished all ${WORDS[open.length]} chapters</button></div>`;
-  const all = many ? `<div class="note"><p>Where did you stop ${allRead ? "today" : `in your last ${WORDS[open.length]} readings`}? Answer each one below, or move them all on.</p>${button}</div>` : "";
-  return `<div class="dayhead"><div><h2>${say(today())}</h2><p>A few verses from each section</p></div></div>${top}${all}${openAll(state.marks.map(passageOf))}
+  const open = unsettled(), allRead = state.lit[1] === 63, many = open.length > 1, done = allRead ? "You're done for today. " : "";
+  const box = (text, name, label) => `<div class="note"><p>${done}${text}</p>${name ? `<div class="acts"><button data-do="${name}">${label}</button></div>` : ""}</div>`;
+  const all = many ? box(`Where did you stop${allRead ? "" : ` in your last ${WORDS[open.length]} readings`}? Answer each one ${allRead ? "in the list" : "below"}, or move them all on.`, "finishall", `I finished all ${WORDS[open.length]} chapters`)
+    : !allRead ? "" : open.length ? box(`Where did you stop in ${titleOf(state.marks[open[0]], open[0])}? Answer that one in the list.`) : box("Your next readings will be here tomorrow.", "more", "Keep reading now");
+  return `<div class="dayhead"><div><h2>${say(today())}</h2><p>${state.extra ? "You finished today's readings. These are extra, and what you don't check will be here tomorrow." : "A few verses from each section"}</p></div></div>${top}${all}${openAll(state.marks.map(passageOf))}
     <ul class="rows own">${state.marks.map((m, s) => {
       const on = state.lit[1] >> s & 1, next = state.next[s], to = next || m, books = SECTIONS[s][1], title = titleOf(m, s);
       const old = !on && state.asks[s], ask = on && !next || old ? `<div class="ask" role="group" aria-label="Where did you stop in ${title}?"><p>${old ? `${dayRead(old)} you read ${title}. ` : ""}Where did you stop?</p>
@@ -158,7 +159,7 @@ function own(top) {
         ${books.length > 1 ? pick(s, 0, "Book", to[0], books.map((x, n) => [n, x[0]])) : `<span>${books[0][0]}</span>`}
         ${bookOf(to, s)[1] > 1 ? pick(s, 1, "Chapter", to[1], upTo(1, bookOf(to, s)[1])) : ""}
         <label>from verse ${pick(s, 2, "Verse", to[2], upTo(1, lastOf(to, s)))}</label></div></details></div>
-        <label class="tick"><input type="checkbox" data-s="${s}" data-k="lit" ${on ? "checked" : ""} aria-label="Read ${title}"></label></li>`; }).join("")}</ul>${many && allRead ? button : ""}${settings()}`;
+        <label class="tick"><input type="checkbox" data-s="${s}" data-k="lit" ${on ? "checked" : ""} aria-label="Read ${title}"></label></li>`; }).join("")}</ul>${allRead ? all : ""}${settings()}`;
 }
 
 const unread = () => dates().findIndex((d, n) => n >= state.left && maskOf(n) !== 63);
@@ -176,7 +177,8 @@ const act = {
     message = "Schedule moved. You will finish on " + say(dates().at(-1), { month: "long", day: "numeric", year: "numeric" }) + ".";
   },
   finish(el) { settle(+el.dataset.s); save(); },
-  finishall() { const open = unsettled(), allRead = state.lit[1] === 63; open.forEach(s => settle(s)); message = allRead ? "All set. You start at the next chapter next time." : "Moved on. Your bookmarks are at the next chapter."; save(); },
+  finishall() { const open = unsettled(), allRead = state.lit[1] === 63; open.forEach(s => settle(s)); if (!allRead) message = "Moved on. Your bookmarks are at the next chapter."; save(); },
+  more() { state.marks = state.marks.map((m, s) => state.next[s] || m); state.next = state.next.map(() => null); state.lit[1] = 0; state.extra = true; save(); },
   async copy() {
     const url = location.origin + location.pathname + "#p=" + btoa(JSON.stringify(state)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
     try { await navigator.clipboard.writeText(url); message = "Link copied. It holds your place as of now."; }
@@ -226,7 +228,8 @@ $("today").addEventListener("click", async e => {
   const name = el.dataset.do, s = el.dataset.s, i = shown;
   message = ""; await act[name](el); steady(name === "finish" ? s : undefined);
   if (!state) return;
-  tell(message || (name === "finish" ? placeNow(s) : shown !== i ? $("today").querySelector("h2").textContent : ""));
+  tell(message || (name === "finish" ? placeNow(s) : name === "finishall" ? "You're done for today. Your next readings will be here tomorrow." : name === "more" ? "Your next six readings are ready." : shown !== i ? $("today").querySelector("h2").textContent : ""));
+  if (name === "more") { scrollTo({ top: 0, behavior: "instant" }); return; }
   const again = $("today").querySelector(`[data-do="${name}"]${s ? `[data-s="${s}"]` : ""}`); if (again && !again.disabled) again.focus({ preventScroll: true }); else if (name === "finish") rowBox(s).focus({ preventScroll: true });
 });
 $("today").addEventListener("change", e => {
