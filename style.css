@@ -94,3 +94,5 @@ figcaption{color:var(--soft);font-size:.9375rem}
 @media print{body>*:not(#print){display:none!important}body.sched #print{display:block}body:not(.sched)>main{display:block!important}
 #print{font:9pt var(--sans);color:#000}#print table{border-collapse:collapse;width:100%}#print td,#print th{border-bottom:.5pt solid #999;text-align:left;padding:2.6pt 4pt;white-space:nowrap}#print tr{break-inside:avoid}#print thead{display:table-header-group}
 @page{size:landscape;margin:.45in}}
+
+.questions>div{display:grid;gap:.5rem 3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.questions p{margin-top:.3rem}
