@@ -45,6 +45,7 @@ main>.hero{padding:0;background:#fbd3b4;overflow:hidden}body.active main>section
 .range{position:relative;margin-top:-4.5rem;height:39vw;overflow:hidden}.range>img{position:relative;width:100%}.pines{position:absolute;inset:auto 0 -1px;width:100%;height:clamp(6.5rem,13vw,12rem);display:block}
 @media(max-width:47.99rem){.range>img{width:185%;max-width:none;margin-left:-68%}.title{padding-block:7.5rem 6.5rem}.range{height:66vw}main>.his{padding-top:1.5rem}}
 /* His page */
+@media(min-width:48rem){.title{padding-block:clamp(5.5rem,7vw,6.5rem) 5rem}.range{margin-top:-3.25rem;height:max(15rem,22.5vw)}.pines{height:12vw;bottom:-1vw}main>.his{padding-top:1.75rem}}
 .his{background:var(--pine);color:#fff;--accent:#ffc9ad;display:grid;gap:2.5rem clamp(2rem,6vw,5.5rem);align-items:start}.his h3{margin:2rem 0 .4rem}.his .after{margin:1.25rem 0 0}
 .his figure img{border-radius:.2rem;transform:rotate(-1.6deg);box-shadow:0 1.6rem 3rem -1rem #06130f}.his figure{max-width:27rem;margin-inline:auto;width:100%}
 @media(min-width:48rem){.his{grid-template-columns:.9fr 1fr}.marks{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}}
