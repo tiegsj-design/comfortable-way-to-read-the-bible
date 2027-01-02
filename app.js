@@ -1,4 +1,4 @@
-// Everything is kept in this browser only (localStorage). Nothing is sent anywhere.
+// Everything is kept in this browser only (localStorage). Nothing is sent anywhere, except a message someone chooses to send with the contact form.
 "use strict";
 const $ = id => document.getElementById(id);
 const NUM = ["I", "II", "III", "IV", "V", "VI"];
@@ -269,3 +269,21 @@ addEventListener("hashchange", () => {
 let seen = today(); // a page left open overnight moves to the new day
 document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== seen) { seen = today(); shown = null; draw(); } });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// Sends the contact form without leaving the page.
+const write = $("write");
+write.addEventListener("submit", async e => {
+  e.preventDefault();
+  const note = $("w-note"), button = write.querySelector("button"), text = $("w-message");
+  if (!text.value.trim()) { note.textContent = "Please write a message first."; text.focus(); return; }
+  if (button.disabled) return;
+  button.disabled = true; note.textContent = "Sending...";
+  try {
+    const r = await fetch(write.action, { method: "POST", body: new FormData(write), headers: { Accept: "application/json" } });
+    if (!r.ok) throw r.status;
+    write.reset(); note.textContent = "Thank you. Your message was sent to his family.";
+  } catch (why) {
+    note.textContent = why === 422 ? "That didn't go through. Please check the email address and try again." : why === 429 ? "The form is getting a lot of messages right now. Please try again later." : "That didn't go through. Your message is still here. Please check your connection and try again.";
+  }
+  button.disabled = false;
+});

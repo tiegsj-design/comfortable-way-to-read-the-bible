@@ -101,3 +101,8 @@ figcaption{color:var(--soft);font-size:.9375rem}
 .pair{max-width:27rem;width:100%;justify-self:end}@media(max-width:47.99rem){.pair{justify-self:start;padding-top:1rem}}.pair figcaption{color:inherit;opacity:.85}
 @media(min-width:48rem){.intro{display:grid;grid-template-columns:18.5rem 1fr;gap:clamp(2rem,5vw,4rem);align-items:center}.intro figure{margin:0}}
 .longs dl{margin-top:2.25rem}@media(min-width:48rem){.longs .text{grid-template-columns:1.25fr 1fr;align-items:center}}
+.contact{background:var(--panel)}.contact:not([hidden]){display:grid;gap:1.5rem clamp(2rem,6vw,5rem);align-items:start}@media(min-width:48rem){.contact{grid-template-columns:1fr 1.1fr}}
+.contact label{font-weight:600;margin:0 0 .35rem}.contact label span{font-weight:400;color:var(--soft)}.contact input,textarea{width:100%;margin-bottom:1.1rem}
+textarea{font:1rem/1.5 var(--sans);color:var(--ink);background:var(--ground);border:2px solid var(--line);border-radius:.5rem;padding:.6rem .65rem;resize:vertical;display:block}
+.contact .trap{position:absolute;left:-999rem;width:1px}
+#w-note{margin:.9rem 0 0;min-height:1.6em}
