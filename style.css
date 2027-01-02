@@ -97,3 +97,7 @@ figcaption{color:var(--soft);font-size:.9375rem}
 @page{size:landscape;margin:.45in}}
 
 .questions>div{display:grid;gap:.5rem 3rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.questions p{margin-top:.3rem}
+.intro figure,.pair{margin:0}.intro img,.pair img{display:block;width:100%;height:auto;border-radius:.4rem}.intro figure{max-width:18.5rem;margin-bottom:1.75rem}.intro figcaption,.pair figcaption{margin-top:.6rem}
+.pair{max-width:27rem;width:100%;justify-self:end}@media(max-width:47.99rem){.pair{justify-self:start;padding-top:1rem}}.pair figcaption{color:inherit;opacity:.85}
+@media(min-width:48rem){.intro{display:grid;grid-template-columns:18.5rem 1fr;gap:clamp(2rem,5vw,4rem);align-items:center}.intro figure{margin:0}}
+.longs dl{margin-top:2.25rem}@media(min-width:48rem){.longs .text{grid-template-columns:1.25fr 1fr;align-items:center}}
